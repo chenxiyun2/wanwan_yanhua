@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b17">
+  <meta name="description" content="送给你的新年烟花。点击夜空，让每一个心愿绽放。">
+  <title>焰 · 新岁 | 2027 烟花祝福</title>
+  <style>
+    :root { color-scheme: dark; --gold: #efd6a0; --ink: #080b17; --muted: #a1a4b5; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--ink); color: #f5f0e9; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; overflow: hidden; }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+    #sky { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+    .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, transparent 22%, rgba(3,5,13,.35) 100%), linear-gradient(0deg, rgba(4,7,15,.9), transparent 28%); }
+    .page { position: relative; height: 100svh; min-height: 360px; display: flex; flex-direction: column; pointer-events: none; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 31px 4.3vw; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 13px; font-family: "STSong", "SimSun", serif; font-size: 21px; letter-spacing: .22em; }
+    .brand-mark { font-family: Georgia, serif; font-size: 29px; color: var(--gold); line-height: 1; }
+    .brand small { display: block; margin-top: 7px; font-family: Arial, sans-serif; letter-spacing: .3em; font-size: 8px; color: var(--muted); }
+    .live { display: flex; gap: 9px; align-items: center; font-size: 10px; letter-spacing: .13em; color: #c0becc; }
+    .live-dot { height: 5px; width: 5px; border-radius: 50%; background: #ddc492; box-shadow: 0 0 10px #ddc49277; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 20px 34px; }
+    .hero { width: 100%; max-width: 960px; animation: arrive 1.6s both; }
+    .eyebrow { color: var(--gold); letter-spacing: .48em; font: 10px Arial, sans-serif; display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .eyebrow::before, .eyebrow::after { content: ""; width: 45px; height: 1px; background: linear-gradient(90deg, transparent, #b49a6877); }
+    .eyebrow::after { transform: rotate(180deg); }
+    .year { position: relative; width: fit-content; margin: 2px auto -5px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(115px, 18vw, 236px); line-height: 1.13; letter-spacing: -.065em; padding-right: .065em; font-weight: 400; color: var(--gold); background: linear-gradient(115deg, #f9edd1 12%, #b99861 41%, #f3dfb4 63%, #c8a877 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 35px #d7ae4f18); }
+    .year-star { position: absolute; right: -23px; top: 22%; font-size: 24px; -webkit-text-fill-color: var(--gold); animation: shimmer 4s ease-in-out infinite; }
+    .recipient { font-size: 12px; letter-spacing: .26em; color: #d3c2a6; margin: 1px 0 16px; }
+    h1 { font-family: "STSong", "SimSun", serif; font-size: clamp(25px, 3.2vw, 41px); letter-spacing: .18em; line-height: 1.6; margin: 0 0 14px; font-weight: 400; padding-left: .18em; }
+    .wish { color: #c3c0ca; font-size: clamp(12px, 1.15vw, 14px); line-height: 2; letter-spacing: .13em; white-space: pre-line; margin: 0 auto; max-width: 650px; max-height: 6em; overflow: auto; overflow-wrap: anywhere; scrollbar-width: thin; pointer-events: auto; }
+    .countdown { height: 28px; margin-top: 22px; font-family: Arial, "Microsoft YaHei", sans-serif; font-size: 10px; letter-spacing: .13em; color: #9b9aaf; }
+    .countdown strong { font-size: 14px; color: #ddc79f; font-weight: 400; margin: 0 3px; font-variant-numeric: tabular-nums; }
+    footer { width: 100%; text-align: center; padding: 0 20px max(23px, env(safe-area-inset-bottom)); }
+    .hint { color: #a7a3b5; font-size: 10px; letter-spacing: .22em; margin-bottom: 20px; }
+    .hint span { color: #ddc79f; margin: 0 7px; }
+    .toolbar { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; padding: 7px; background: rgba(18,21,35,.74); border: 1px solid #d8c49e25; border-radius: 40px; backdrop-filter: blur(20px); box-shadow: 0 15px 60px #0004; }
+    .tool { display: flex; gap: 8px; align-items: center; justify-content: center; border: 0; background: transparent; padding: 11px 17px; border-radius: 25px; color: #cbc6d0; font-size: 12px; transition: background .2s, color .2s, transform .2s; white-space: nowrap; }
+    .tool:hover { background: #ffffff0c; color: white; }
+    .tool:active { transform: scale(.96); }
+    .tool.primary { background: #ead5ac; color: #272335; padding-inline: 21px; }
+    .tool.primary:hover { background: #f5e5c7; }
+    .tool svg { height: 15px; width: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .divider { width: 1px; height: 19px; background: #ffffff16; margin: 0 3px; }
+    .footnote { color: #727386; font: 8px Arial, sans-serif; letter-spacing: .27em; margin-top: 21px; }
+    .side-note { position: fixed; left: 4.3vw; top: 50%; writing-mode: vertical-rl; color: #747789; letter-spacing: .27em; font: 9px Arial, sans-serif; pointer-events: none; }
+    .number { position: fixed; right: 4.3vw; top: 49%; text-align: right; pointer-events: none; color: #aaa0a0; font: 10px Georgia, serif; letter-spacing: .18em; }
+    .number::before { content: ""; display: block; width: 22px; height: 1px; background: #b59b6d80; margin: 0 0 11px auto; }
+    dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100svh - 32px); border: 1px solid #e0c89835; border-radius: 22px; background: #121523; color: #f5f0e9; padding: 28px; box-shadow: 0 30px 100px #0009; }
+    dialog::backdrop { background: #030611b8; backdrop-filter: blur(9px); }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .modal-top h2 { margin: 0; font-size: 22px; font-family: "STSong", "SimSun", serif; font-weight: 400; letter-spacing: .1em; }
+    .close { background: transparent; border: 0; font-size: 25px; color: #a7a5b9; padding: 1px 7px; }
+    .modal-description { font-size: 12px; color: #9797aa; line-height: 1.8; margin: 0 0 23px; }
+    label, legend { display: block; font-size: 12px; color: #c8c4ce; margin: 17px 0 9px; }
+    input, textarea { width: 100%; background: #090d19; border: 1px solid #ffffff18; border-radius: 9px; padding: 12px; color: #f3eadc; outline: none; font-size: 13px; }
+    input:focus, textarea:focus { border-color: #d1b783aa; }
+    textarea { resize: vertical; min-height: 88px; max-height: 160px; line-height: 1.7; }
+    fieldset { padding: 0; border: 0; margin: 0 0 23px; }
+    .palettes { display: flex; gap: 8px; }
+    .palette { flex: 1; font-size: 11px; background: #ffffff04; border: 1px solid #ffffff18; border-radius: 9px; padding: 11px 5px; color: #b9b5c5; }
+    .palette[aria-pressed="true"] { border-color: #d6bc88; background: #d6bc8810; color: #efdab5; }
+    .palette i { display: block; width: 30px; height: 6px; border-radius: 4px; margin: 0 auto 9px; background: linear-gradient(90deg, #f6d899, #ff986e, #b4eddf); }
+    .palette:nth-child(2) i { background: linear-gradient(90deg, #ef99d2, #c0afff, #ffcad9); }
+    .palette:nth-child(3) i { background: linear-gradient(90deg, #87ddff, #8da6ff, #a6ffde); }
+    .save { width: 100%; background: #ead5ac; border: 0; border-radius: 10px; padding: 13px; color: #242234; font-size: 13px; }
+    .toast { position: fixed; bottom: 160px; left: 50%; transform: translateX(-50%); background: #1a1f2eea; border: 1px solid #e8d3a638; border-radius: 30px; color: #e9d7b8; padding: 11px 20px; font-size: 12px; z-index: 5; pointer-events: none; max-width: 88vw; text-align: center; }
+    .reduced-note { font-size: 10px; color: #aaa7b8; line-height: 1.7; margin-top: 14px; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmer { 50% { opacity: .4; transform: rotate(30deg) scale(.8); } }
+    @media (max-width: 600px) {
+      header { padding: 24px 23px; }
+      .brand { font-size: 18px; gap: 8px; }
+      .brand small { font-size: 7px; }
+      .live { font-size: 9px; letter-spacing: .04em; }
+      .side-note, .number { display: none; }
+      main { padding-bottom: 20px; }
+      .eyebrow { font-size: 8px; letter-spacing: .3em; gap: 10px; }
+      .eyebrow::before, .eyebrow::after { width: 24px; }
+      .year { font-size: clamp(112px, 32vw, 185px); margin: 10px auto 6px; }
+      .year-star { right: -13px; font-size: 17px; }
+      .recipient { margin-bottom: 16px; font-size: 11px; }
+      h1 { font-size: clamp(22px, 6vw, 31px); letter-spacing: .09em; }
+      .wish { max-width: 310px; font-size: 12px; letter-spacing: .04em; }
+      .hint { font-size: 9px; letter-spacing: .08em; margin-bottom: 17px; }
+      footer { padding-inline: 10px; }
+      .toolbar { gap: 1px; padding: 6px; max-width: 100%; }
+      .tool { font-size: 11px; padding: 11px 10px; gap: 6px; }
+      .tool.primary { padding-inline: 13px; }
+      .divider { margin-inline: 1px; }
+      .fullscreen-text { display: none; }
+      .footnote { font-size: 7px; letter-spacing: .18em; margin-top: 19px; }
+    }
+    @media (max-height: 650px) {
+      header { padding-block: 17px; }
+      .year { font-size: clamp(85px, 20vh, 150px); margin: 0 auto; }
+      main { padding-bottom: 8px; }
+      .recipient { margin: 0 0 5px; }
+      h1 { font-size: 24px; margin-bottom: 5px; }
+      .countdown { margin-top: 10px; height: 19px; }
+      .hint { margin-bottom: 11px; }
+      .footnote { margin-top: 11px; }
+      footer { padding-bottom: 13px; }
+    }
+    @media (max-height: 450px) {
+      header { padding-block: 10px; }
+      .brand { font-size: 16px; }
+      .brand small { display: none; }
+      .year { font-size: 85px; }
+      .eyebrow { font-size: 8px; }
+      .recipient { font-size: 10px; }
+      h1 { font-size: 20px; line-height: 1.4; }
+      .wish { font-size: 11px; max-height: 4em; }
+      .countdown { margin-top: 5px; }
+      .hint { margin-bottom: 7px; }
+      .footnote { display: none; }
+      .side-note, .number { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <canvas id="sky" aria-label="互动烟花夜空，点击任意空白处绽放烟花"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><div>焰 · 新岁<small>A LITTLE WISH FOR YOU</small></div></div>
+      <div class="live"><span class="live-dot"></span><time id="clock"></time></div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="headline">
+        <div class="eyebrow">LET YOUR WISHES BLOOM</div>
+        <div class="year">2027<span class="year-star" aria-hidden="true">✧</span></div>
+        <p class="recipient" id="recipient">致 每一个闪闪发光的你</p>
+        <h1 id="headline">新的一年，万事皆可期</h1>
+        <p class="wish" id="wish">愿你所遇皆温暖，所行皆坦途。<br>把心愿交给烟花，把美好留给自己。</p>
+        <div class="countdown" id="countdown" aria-label="新年倒计时"></div>
+      </section>
+    </main>
+    <footer>
+      <div class="hint">轻点夜空<span>✧</span>为你绽放一场专属烟花</div>
+      <nav class="toolbar" aria-label="烟花控制">
+        <button class="tool primary" id="celebrate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16ZM4 3v4M2 5h4"/></svg>盛放时刻</button>
+        <button class="tool" id="pause" type="button" aria-pressed="false"><svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span id="pause-label">暂停</span></button>
+        <span class="divider" aria-hidden="true"></span>
+        <button class="tool" id="customize" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 6 5-2"/></svg>写祝福</button>
+        <button class="tool" id="fullscreen" type="button" aria-label="进入全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span class="fullscreen-text">全屏</span></button>
+      </nav>
+      <div class="footnote">EVERY SPARK IS A WISH · HAPPY NEW YEAR</div>
+    </footer>
+  </div>
+  <div class="side-note" aria-hidden="true">A NEW CHAPTER BEGINS</div>
+  <div class="number" aria-hidden="true">01 / 01</div>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="wish-form">
+      <div class="modal-top"><h2 id="settings-title">把祝福写进烟花里</h2><button class="close" id="close-settings" type="button" aria-label="关闭">×</button></div>
+      <p class="modal-description">送给重要的人，也送给认真生活的自己。<br>祝福会保存在当前浏览器中。</p>
+      <label for="name-input">送给谁</label>
+      <input id="name-input" maxlength="24" placeholder="例如 小满、亲爱的你" autocomplete="off">
+      <label for="wish-input">你的新年祝福</label>
+      <textarea id="wish-input" maxlength="100" placeholder="写下想对 TA 说的话，最多 100 字"></textarea>
+      <fieldset><legend>选择烟花配色</legend><div class="palettes">
+        <button class="palette" type="button" data-palette="gold" aria-pressed="true"><i></i>鎏金星河</button>
+        <button class="palette" type="button" data-palette="pink" aria-pressed="false"><i></i>粉色心愿</button>
+        <button class="palette" type="button" data-palette="blue" aria-pressed="false"><i></i>极光之约</button>
+      </div></fieldset>
+      <button type="submit" class="save">保存祝福，为你绽放 ✧</button>
+      <p class="reduced-note" id="reduced-note" hidden>已根据系统的减少动态效果设置暂停自动烟花。你可以通过底部按钮开始播放。</p>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script>
+  (() => {
+    'use strict';
+    // 单文件离线运行，无外部字体、图片、音乐或网络依赖。
+    const $ = id => document.getElementById(id);
+    const canvas = $('sky');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) {
+      $('toast').textContent = '当前浏览器暂不支持烟花画布，请使用新版 Edge 或 Chrome。';
+      $('toast').hidden = false;
+      return;
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const palettes = {
+      gold: ['#f9d58c', '#ffecc2', '#f9a27e', '#92e3d3', '#d5b7f3'],
+      pink: ['#f5a0ce', '#ffc9de', '#c0a5ff', '#fff0d7', '#e68de3'],
+      blue: ['#7bdaff', '#a0aaff', '#8cf4dc', '#d5f6ff', '#b4c9ff']
+    };
+    const storageKey = 'yanhua-wishes-2027';
+    let config = { name: '', wish: '', palette: 'gold' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.name === 'string') config.name = saved.name.slice(0, 24);
+        if (typeof saved.wish === 'string') config.wish = saved.wish.slice(0, 100);
+        if (Object.hasOwn(palettes, saved.palette)) config.palette = saved.palette;
+      }
+    } catch (_) { /* 隐私模式或本地文件存储受限时，仍可正常使用。 */ }
+
+    let width = 0, height = 0, dpr = 1, stars = [];
+    let rockets = [], particles = [], rings = [], queue = [];
+    let paused = reducedMotion, lastTime = 0, simulationTime = 0, nextLaunch = .2;
+    let frameId = null, toastTimer, selectedPalette = config.palette, finaleUntil = 0;
+    const random = (a, b) => a + Math.random() * (b - a);
+    const pick = items => items[Math.floor(Math.random() * items.length)];
+    const capParticles = () => width < 600 ? 1600 : 2700;
+
+    function resize() {
+      const oldWidth = width, oldHeight = height;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (oldWidth && oldHeight) {
+        for (const item of [...particles, ...rockets, ...rings]) {
+          item.x *= width / oldWidth;
+          item.y *= height / oldHeight;
+          if ('tx' in item) {
+            item.tx *= width / oldWidth; item.ty *= height / oldHeight;
+            item.sx *= width / oldWidth; item.sy *= height / oldHeight;
+          }
+          if (item.trail) item.trail = [];
+        }
+      }
+      stars = Array.from({ length: Math.min(160, Math.floor(width * height / 8500)) }, () => ({
+        x: Math.random() * width, y: Math.random() * height * .87,
+        radius: random(.35, 1.15), phase: random(0, Math.PI * 2), alpha: random(.15, .65)
+      }));
+      paintBackdrop(1);
+      if (paused) render(0);
+    }
+
+    function paintBackdrop(opacity) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgba(7, 10, 23, ${opacity})`;
+      ctx.fillRect(0, 0, width, height);
+      for (const star of stars) {
+        ctx.globalAlpha = star.alpha * (.65 + .35 * Math.sin(simulationTime * .65 + star.phase));
+        ctx.fillStyle = '#d1d9f9';
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function launch(tx = random(width * .12, width * .88), ty = random(height * .12, height * .49), special = false) {
+      if (rockets.length > 16) return;
+      const x = Math.max(12, Math.min(width - 12, tx + random(-width * .15, width * .15)));
+      const y = height + 12;
+      const duration = random(.75, 1.2);
+      rockets.push({ x, y, tx, ty, sx: x, sy: y, elapsed: 0, duration,
+        color: pick(palettes[config.palette]), trail: [], special });
+    }
+
+    function burst(x, y, color, special = false) {
+      const shape = special ? 'heart' : pick(['sphere', 'sphere', 'willow', 'ring', 'double']);
+      const count = Math.floor((width < 600 ? 85 : 135) * (shape === 'double' ? 1.25 : 1));
+      const available = Math.max(0, capParticles() - particles.length);
+      const scale = Math.min(width / 1100, height / 750, 1.15) * .5 + .5;
+      const speed = random(110, 190) * scale;
+      const secondColor = pick(palettes[config.palette]);
+      for (let i = 0; i < Math.min(count, available); i++) {
+        const angle = Math.PI * 2 * i / count + random(-.025, .025);
+        let vx, vy;
+        if (shape === 'heart') {
+          vx = 16 * Math.pow(Math.sin(angle), 3) * speed / 17;
+          vy = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * speed / 17;
+        } else {
+          const magnitude = speed * (shape === 'ring' ? random(.95, 1.03) : Math.sqrt(Math.random()));
+          vx = Math.cos(angle) * magnitude;
+          vy = Math.sin(angle) * magnitude;
+        }
+        const life = shape === 'willow' ? random(2.2, 3.7) : random(1.4, 2.7);
+        particles.push({ x, y, px: x, py: y, vx, vy, life, maxLife: life,
+          color: shape === 'double' && i % 2 ? secondColor : color,
+          size: random(.85, 1.8), gravity: shape === 'willow' ? 42 : 32,
+          drag: shape === 'heart' ? .3 : .75, sparkle: Math.random() > .55, phase: random(0, 6) });
+      }
+      rings.push({ x, y, radius: 2, life: .4, color });
+    }
+
+    function render(dt) {
+      paintBackdrop(dt ? 1 - Math.exp(-dt * 7) : 1);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rocket = rockets[i];
+        rocket.elapsed += dt;
+        const t = Math.min(rocket.elapsed / rocket.duration, 1);
+        const eased = 1 - Math.pow(1 - t, 1.65);
+        rocket.x = rocket.sx + (rocket.tx - rocket.sx) * eased;
+        rocket.y = rocket.sy + (rocket.ty - rocket.sy) * eased;
+        rocket.trail.push({ x: rocket.x, y: rocket.y });
+        if (rocket.trail.length > 11) rocket.trail.shift();
+        for (let j = 1; j < rocket.trail.length; j++) {
+          ctx.globalAlpha = j / rocket.trail.length * .65;
+          ctx.strokeStyle = rocket.color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(rocket.trail[j - 1].x, rocket.trail[j - 1].y);
+          ctx.lineTo(rocket.trail[j].x, rocket.trail[j].y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = .95;
+        ctx.fillStyle = '#fff6dd';
+        ctx.beginPath();
+        ctx.arc(rocket.x, rocket.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        if (t >= 1) { burst(rocket.tx, rocket.ty, rocket.color, rocket.special); rockets.splice(i, 1); }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.px = p.x; p.py = p.y;
+        const drag = Math.exp(-p.drag * dt);
+        p.vx *= drag; p.vy = p.vy * drag + p.gravity * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const fade = Math.min(1, p.life / p.maxLife * 1.7);
+        const flicker = p.sparkle && p.life < p.maxLife * .6 ? .4 + .6 * Math.abs(Math.sin(p.life * 23 + p.phase)) : 1;
+        ctx.globalAlpha = fade * flicker;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size;
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x + .1, p.y);
+        ctx.stroke();
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const ring = rings[i];
+        ring.life -= dt;
+        if (ring.life <= 0) { rings.splice(i, 1); continue; }
+        ring.radius += dt * 115;
+        ctx.globalAlpha = ring.life * .35;
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function frame(time) {
+      frameId = null;
+      if (paused || document.hidden) return;
+      const dt = lastTime ? Math.min((time - lastTime) / 1000, .04) : 1 / 60;
+      lastTime = time;
+      simulationTime += dt;
+      if (simulationTime >= nextLaunch) {
+        launch();
+        nextLaunch = simulationTime + (simulationTime < finaleUntil ? random(.16, .32) : random(.65, 1.15));
+      }
+      for (let i = queue.length - 1; i >= 0; i--) {
+        if (simulationTime >= queue[i].at) {
+          const item = queue.splice(i, 1)[0];
+          launch(item.x, item.y, item.heart);
+        }
+      }
+      render(dt);
+      frameId = requestAnimationFrame(frame);
+    }
+
+    function startLoop() {
+      if (frameId === null && !paused && !document.hidden) {
+        lastTime = 0;
+        frameId = requestAnimationFrame(frame);
+      }
+    }
+
+    function setPaused(value) {
+      paused = value;
+      $('pause-label').textContent = paused ? '继续' : '暂停';
+      $('pause').setAttribute('aria-pressed', String(paused));
+      $('pause-icon').innerHTML = paused ? '<path d="m8 4 12 8-12 8V4Z"/>' : '<path d="M8 5v14M16 5v14"/>';
+      if (paused && frameId !== null) { cancelAnimationFrame(frameId); frameId = null; }
+      startLoop();
+    }
+
+    function notify(message) {
+      clearTimeout(toastTimer);
+      $('toast').textContent = message;
+      $('toast').hidden = false;
+      toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2800);
+    }
+
+    function celebrate() {
+      setPaused(false);
+      // 使用动画时间安排礼花，页面隐藏或暂停时不会累积定时器。
+      queue = [];
+      finaleUntil = simulationTime + 6;
+      for (let i = 0; i < 12; i++) {
+        queue.push({ at: simulationTime + i * .22, x: width * (.12 + .76 * ((i * 5 % 12) / 11)),
+          y: height * random(.15, .43), heart: i % 4 === 1 });
+      }
+      notify(config.name ? `${config.name}，这一场烟花为你而放 ✧` : '愿此刻的绚烂，照亮新一年的每一天 ✧');
+    }
+
+    function applyConfig() {
+      $('recipient').textContent = config.name ? `致 ${config.name}` : '致 每一个闪闪发光的你';
+      if (config.wish) $('wish').textContent = config.wish;
+      else $('wish').innerHTML = '愿你所遇皆温暖，所行皆坦途。<br>把心愿交给烟花，把美好留给自己。';
+      document.title = config.name ? `送给${config.name}的新年烟花 | 2027` : '焰 · 新岁 | 2027 烟花祝福';
+    }
+
+    function selectPalette(value) {
+      selectedPalette = value;
+      document.querySelectorAll('.palette').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.palette === value));
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      $('clock').dateTime = now.toISOString();
+      $('clock').textContent = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} / ${now.toLocaleTimeString('zh-CN', { hour12: false })}`;
+      const remaining = new Date(2027, 0, 1).getTime() - now.getTime();
+      if (remaining > 0) {
+        const days = Math.floor(remaining / 86400000);
+        const hours = Math.floor(remaining / 3600000) % 24;
+        const minutes = Math.floor(remaining / 60000) % 60;
+        const seconds = Math.floor(remaining / 1000) % 60;
+        $('countdown').innerHTML = `距离 2027 还有 <strong>${days}</strong>天 <strong>${String(hours).padStart(2, '0')}</strong>时 <strong>${String(minutes).padStart(2, '0')}</strong>分 <strong>${String(seconds).padStart(2, '0')}</strong>秒`;
+      } else {
+        $('countdown').textContent = '✧ 2027，愿所有美好如约而至 ✧';
+      }
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      if (paused) setPaused(false);
+      launch(event.clientX, event.clientY, Math.random() > .7);
+    });
+    $('pause').addEventListener('click', () => setPaused(!paused));
+    $('celebrate').addEventListener('click', celebrate);
+    $('customize').addEventListener('click', () => {
+      $('name-input').value = config.name;
+      $('wish-input').value = config.wish;
+      selectPalette(config.palette);
+      $('settings').showModal();
+    });
+    $('close-settings').addEventListener('click', () => $('settings').close());
+    $('settings').addEventListener('click', event => {
+      const rect = $('settings').getBoundingClientRect();
+      if (event.target === $('settings') && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) $('settings').close();
+    });
+    document.querySelectorAll('.palette').forEach(button => button.addEventListener('click', () => selectPalette(button.dataset.palette)));
+    $('wish-form').addEventListener('submit', event => {
+      event.preventDefault();
+      config = { name: $('name-input').value.trim(), wish: $('wish-input').value.trim(), palette: selectedPalette };
+      let saved = true;
+      try { localStorage.setItem(storageKey, JSON.stringify(config)); } catch (_) { saved = false; }
+      applyConfig();
+      $('settings').close();
+      celebrate();
+      if (!saved) notify('祝福已应用，当前浏览器无法保存，关闭后会恢复默认。');
+    });
+    $('fullscreen').addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        else notify('当前浏览器不支持全屏，可尝试横屏欣赏。');
+      } catch (_) { notify('全屏暂不可用，可按 F11 或使用浏览器全屏功能。'); }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const active = Boolean(document.fullscreenElement);
+      $('fullscreen').setAttribute('aria-label', active ? '退出全屏' : '进入全屏');
+      document.querySelector('.fullscreen-text').textContent = active ? '退出' : '全屏';
+    });
+    document.addEventListener('keydown', event => {
+      if ($('settings').open || /INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement.tagName)) return;
+      if (event.code === 'Space') { event.preventDefault(); celebrate(); }
+      if (event.code === 'KeyP') setPaused(!paused);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && frameId !== null) { cancelAnimationFrame(frameId); frameId = null; }
+      else startLoop();
+    });
+    window.addEventListener('resize', resize);
+    $('reduced-note').hidden = !reducedMotion;
+    applyConfig();
+    resize();
+    updateClock();
+    setInterval(updateClock, 1000);
+    if (!reducedMotion) {
+      burst(width * .17, height * .28, '#efca86');
+      burst(width * .82, height * .23, '#9ddfd6');
+      launch(width * .7, height * .4);
+    }
+    setPaused(paused);
+  })();
+  </script>
+</body>
+</html>
